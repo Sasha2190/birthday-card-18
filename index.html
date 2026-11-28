@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>З Днем народження, кохана!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="hearts-canvas" aria-hidden="true"></canvas>
+
+  <!-- Екран 1: Інтерактивний конверт -->
+  <section id="envelope-screen" class="envelope-screen" aria-label="Святковий конверт">
+    <div class="envelope-intro">
+      <span class="badge">18 • Особливий день</span>
+      <h1>Для найріднішої у світі</h1>
+      <p class="subtitle">Натисни на конверт, щоб відкрити листівку</p>
+    </div>
+
+    <button id="open-envelope-btn" class="envelope-wrapper" type="button" aria-label="Відкрити конверт">
+      <div class="envelope">
+        <div class="envelope-back"></div>
+        <div class="letter-preview">
+          <span>З Днем народження ♥</span>
+        </div>
+        <div class="envelope-front"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal" aria-hidden="true">♥</div>
+      </div>
+    </button>
+
+    <p class="hint">Торкнися конверта або печатки</p>
+  </section>
+
+  <!-- Екран 2: Внутрішня частина листівки -->
+  <main id="card-screen" class="card-screen hidden" aria-label="Святкова листівка">
+    <div class="card-container">
+      <header class="card-header">
+        <p class="eyebrow">З любов’ю до безмежності</p>
+        <h1 class="main-title">З Днем народження, моє життя!</h1>
+        <div class="divider"><span>♥</span></div>
+      </header>
+
+      <!-- Текст привітання -->
+      <article class="poem-card">
+        <div class="poem-body">
+          <p>
+            Сьогодні день, коли з’явилась ти,<br />
+            І я знов дякую небу за те, що ти в мене є.<br />
+            Ти — моя тиха пристань і мій найсміливіший крок,<br />
+            Світло, що завжди знаходить дорогу до мого серця.
+          </p>
+          <p>
+            У твоїх карих очах — цілий всесвіт, у якому я знайшов себе.<br />
+            Ти така тендітна, але сильніша за будь-які бурі,<br />
+            Добра, смілива, найкраща... Моя.
+          </p>
+          <p>
+            Сьогодні твої вісімнадцять — початок нової казки,<br />
+            Де я завжди триматиму тебе за руку.<br />
+            Усміхайся так, щоб розквітала весна,<br />
+            І відчувай мою любов у кожному подиху вітру.
+          </p>
+          <p class="sign-off">
+            Кохаю тебе безмежно. З твоїм днем, кохана!
+          </p>
+        </div>
+
+        <aside class="ps-box" aria-label="Постскриптум">
+          <span class="ps-label">P.S.</span>
+          <p>
+            Зовсім скоро на нас чекає те, про що ми так довго мріяли й чекали — ще один особливий подарунок для нас обох.
+          </p>
+        </aside>
+
+        <div class="card-actions">
+          <button id="replay-fireworks-btn" class="secondary-btn" type="button">
+            ♥ Запустити салют із сердечок
+          </button>
+        </div>
+      </article>
+
+      <!-- Галерея 23 фотографій -->
+      <section class="media-section" aria-labelledby="gallery-heading">
+        <div class="section-heading">
+          <span class="section-tag">23 миті</span>
+          <h2 id="gallery-heading">Наші фотоспогади</h2>
+          <p>Натисни на будь-яке фото, щоб роздивитися ближче</p>
+        </div>
+
+        <div class="carousel-bar">
+          <button id="prev-photo-btn" class="nav-btn" type="button" aria-label="Попереднє фото">←</button>
+          <span id="photo-counter" class="counter">Фото 1 з 23</span>
+          <button id="next-photo-btn" class="nav-btn" type="button" aria-label="Наступне фото">→</button>
+        </div>
+
+        <div id="photo-grid" class="photo-grid"></div>
+      </section>
+
+      <!-- Блок з 3 відео -->
+      <section class="media-section" aria-labelledby="videos-heading">
+        <div class="section-heading">
+          <span class="section-tag">3 живі історії</span>
+          <h2 id="videos-heading">Відеоспогади</h2>
+          <p>Обирай відео та вмикай у зручний момент</p>
+        </div>
+
+        <div class="videos-grid">
+          <div class="video-card">
+            <div class="video-frame">
+              <video controls preload="metadata" playsinline>
+                <source src="videos/1.mp4" type="video/mp4" />
+                Ваш браузер не підтримує відтворення відео.
+              </video>
+            </div>
+          </div>
+
+          <div class="video-card">
+            <div class="video-frame">
+              <video controls preload="metadata" playsinline>
+                <source src="videos/2.mp4" type="video/mp4" />
+                Ваш браузер не підтримує відтворення відео.
+              </video>
+            </div>
+          </div>
+
+          <div class="video-card">
+            <div class="video-frame">
+              <video controls preload="metadata" playsinline>
+                <source src="videos/3.mp4" type="video/mp4" />
+                Ваш браузер не підтримує відтворення відео.
+              </video>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="card-footer">
+        <p>Назавжди твій • З любов’ю у кожному рядку</p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Модальне вікно перегляду фото на весь екран -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Перегляд фотографії">
+    <button id="close-lightbox-btn" class="lightbox-close" type="button" aria-label="Закрити перегляд">✕</button>
+    <button id="lightbox-prev-btn" class="lightbox-arrow prev" type="button" aria-label="Попереднє фото">‹</button>
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="" />
+    </div>
+    <button id="lightbox-next-btn" class="lightbox-arrow next" type="button" aria-label="Наступне фото">›</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
