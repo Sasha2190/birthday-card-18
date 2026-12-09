@@ -120,10 +120,56 @@ function animateParticles() {
 setInterval(spawnAmbientHeart, 450);
 animateParticles();
 
+/* ---------------- ФОНОВА МУЗИКА ---------------- */
+const bgMusic = document.getElementById("bg-music");
+const musicToggleBtn = document.getElementById("music-toggle-btn");
+let isMusicPlaying = false;
+
+function updateMusicButton() {
+  musicToggleBtn.textContent = isMusicPlaying ? "♪ Музика: грає" : "♪ Музика: пауза";
+}
+
+function startBackgroundMusic() {
+  if (!bgMusic) return;
+  bgMusic.volume = 0.45;
+  bgMusic.play().then(() => {
+    isMusicPlaying = true;
+    musicToggleBtn.classList.remove("hidden");
+    updateMusicButton();
+  }).catch(() => {
+    musicToggleBtn.classList.remove("hidden");
+    isMusicPlaying = false;
+    updateMusicButton();
+  });
+}
+
+musicToggleBtn.addEventListener("click", () => {
+  if (isMusicPlaying) {
+    bgMusic.pause();
+    isMusicPlaying = false;
+  } else {
+    bgMusic.play();
+    isMusicPlaying = true;
+  }
+  updateMusicButton();
+});
+
+document.querySelectorAll("video").forEach((videoEl) => {
+  videoEl.addEventListener("play", () => {
+    if (isMusicPlaying) {
+      bgMusic.pause();
+      isMusicPlaying = false;
+      updateMusicButton();
+    }
+  });
+});
+
 /* ---------------- ВІДКРИТТЯ КОНВЕРТА ---------------- */
 openEnvelopeBtn.addEventListener("click", () => {
   if (envelopeEl.classList.contains("is-opening")) return;
   envelopeEl.classList.add("is-opening");
+
+  startBackgroundMusic();
 
   const rect = openEnvelopeBtn.getBoundingClientRect();
   const centerX = rect.left + rect.width / 2;
@@ -141,14 +187,6 @@ openEnvelopeBtn.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }, 520);
   }, 750);
-});
-
-replayFireworksBtn.addEventListener("click", () => {
-  const w = canvas.width;
-  const h = canvas.height;
-  triggerHeartFirework(w * 0.35, h * 0.38);
-  setTimeout(() => triggerHeartFirework(w * 0.65, h * 0.35), 220);
-  setTimeout(() => triggerHeartFirework(w * 0.5, h * 0.28), 440);
 });
 
 /* ---------------- ГАЛЕРЕЯ 23 ФОТО ---------------- */
