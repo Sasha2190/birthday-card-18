@@ -4,9 +4,12 @@ const PHOTO_EXT = "jpg"; // Якщо фото у форматі .png або .jpe
 
 const envelopeScreen = document.getElementById("envelope-screen");
 const openEnvelopeBtn = document.getElementById("open-envelope-btn");
-const envelopeEl = openEnvelopeBtn.querySelector(".envelope");
+const envelopeEl = openEnvelopeBtn ? openEnvelopeBtn.querySelector(".envelope") : null;
 const cardScreen = document.getElementById("card-screen");
 const replayFireworksBtn = document.getElementById("replay-fireworks-btn");
+
+const bgMusic = document.getElementById("bg-music");
+const musicToggleBtn = document.getElementById("music-toggle-btn");
 
 const photoGrid = document.getElementById("photo-grid");
 const photoCounter = document.getElementById("photo-counter");
@@ -20,13 +23,15 @@ const lightboxPrevBtn = document.getElementById("lightbox-prev-btn");
 const lightboxNextBtn = document.getElementById("lightbox-next-btn");
 
 let currentPhotoIndex = 0;
+let isMusicPlaying = false;
 
 /* ---------------- АНІМАЦІЯ СЕРДЕЧОК ТА САЛЮТУ ---------------- */
 const canvas = document.getElementById("hearts-canvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas ? canvas.getContext("2d") : null;
 let particles = [];
 
 function resizeCanvas() {
+  if (!canvas) return;
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 }
@@ -36,6 +41,7 @@ resizeCanvas();
 const HEART_COLORS = ["#ff4d73", "#ff7593", "#ffa3b8", "#e5b869", "#f8da9d"];
 
 function drawHeart(x, y, size, color, alpha, rotation) {
+  if (!ctx) return;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rotation);
@@ -53,7 +59,7 @@ function drawHeart(x, y, size, color, alpha, rotation) {
 }
 
 function spawnAmbientHeart() {
-  if (particles.length > 90) return;
+  if (!canvas || particles.length > 90) return;
   particles.push({
     type: "ambient",
     x: Math.random() * canvas.width,
@@ -69,6 +75,7 @@ function spawnAmbientHeart() {
 }
 
 function triggerHeartFirework(originX, originY) {
+  if (!ctx) return;
   const burstCount = 65;
   for (let i = 0; i < burstCount; i++) {
     const angle = (Math.PI * 2 * i) / burstCount + (Math.random() - 0.5) * 0.25;
@@ -92,25 +99,27 @@ function triggerHeartFirework(originX, originY) {
 }
 
 function animateParticles() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (ctx && canvas) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    if (p.type === "ambient") {
-      p.x += p.vx + Math.sin(p.y * 0.02) * 0.35;
-      p.y += p.vy;
-      p.rotation += p.vr;
-      drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rotation);
-      if (p.y < -30) particles.splice(i, 1);
-    } else {
-      p.vx *= p.drag;
-      p.vy = p.vy * p.drag + p.gravity;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rotation += p.vr;
-      p.alpha -= p.decay;
-      drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rotation);
-      if (p.alpha <= 0) particles.splice(i, 1);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      if (p.type === "ambient") {
+        p.x += p.vx + Math.sin(p.y * 0.02) * 0.35;
+        p.y += p.vy;
+        p.rotation += p.vr;
+        drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rotation);
+        if (p.y < -30) particles.splice(i, 1);
+      } else {
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.vr;
+        p.alpha -= p.decay;
+        drawHeart(p.x, p.y, p.size, p.color, p.alpha, p.rotation);
+        if (p.alpha <= 0) particles.splice(i, 1);
+      }
     }
   }
 
@@ -121,42 +130,44 @@ setInterval(spawnAmbientHeart, 450);
 animateParticles();
 
 /* ---------------- ФОНОВА МУЗИКА ---------------- */
-const bgMusic = document.getElementById("bg-music");
-const musicToggleBtn = document.getElementById("music-toggle-btn");
-let isMusicPlaying = false;
-
 function updateMusicButton() {
+  if (!musicToggleBtn) return;
   musicToggleBtn.textContent = isMusicPlaying ? "♪ Музика: грає" : "♪ Музика: пауза";
 }
 
 function startBackgroundMusic() {
   if (!bgMusic) return;
   bgMusic.volume = 0.45;
-  bgMusic.play().then(() => {
-    isMusicPlaying = true;
-    musicToggleBtn.classList.remove("hidden");
-    updateMusicButton();
-  }).catch(() => {
-    musicToggleBtn.classList.remove("hidden");
-    isMusicPlaying = false;
+  bgMusic
+    .play()
+    .then(() => {
+      isMusicPlaying = true;
+      if (musicToggleBtn) musicToggleBtn.classList.remove("hidden");
+      updateMusicButton();
+    })
+    .catch(() => {
+      if (musicToggleBtn) musicToggleBtn.classList.remove("hidden");
+      isMusicPlaying = false;
+      updateMusicButton();
+    });
+}
+
+if (musicToggleBtn && bgMusic) {
+  musicToggleBtn.addEventListener("click", () => {
+    if (isMusicPlaying) {
+      bgMusic.pause();
+      isMusicPlaying = false;
+    } else {
+      bgMusic.play();
+      isMusicPlaying = true;
+    }
     updateMusicButton();
   });
 }
 
-musicToggleBtn.addEventListener("click", () => {
-  if (isMusicPlaying) {
-    bgMusic.pause();
-    isMusicPlaying = false;
-  } else {
-    bgMusic.play();
-    isMusicPlaying = true;
-  }
-  updateMusicButton();
-});
-
 document.querySelectorAll("video").forEach((videoEl) => {
   videoEl.addEventListener("play", () => {
-    if (isMusicPlaying) {
+    if (bgMusic && isMusicPlaying) {
       bgMusic.pause();
       isMusicPlaying = false;
       updateMusicButton();
@@ -165,32 +176,45 @@ document.querySelectorAll("video").forEach((videoEl) => {
 });
 
 /* ---------------- ВІДКРИТТЯ КОНВЕРТА ---------------- */
-openEnvelopeBtn.addEventListener("click", () => {
-  if (envelopeEl.classList.contains("is-opening")) return;
-  envelopeEl.classList.add("is-opening");
+if (openEnvelopeBtn && envelopeEl) {
+  openEnvelopeBtn.addEventListener("click", () => {
+    if (envelopeEl.classList.contains("is-opening")) return;
+    envelopeEl.classList.add("is-opening");
 
-  startBackgroundMusic();
+    startBackgroundMusic();
 
-  const rect = openEnvelopeBtn.getBoundingClientRect();
-  const centerX = rect.left + rect.width / 2;
-  const centerY = rect.top + rect.height / 2;
+    const rect = openEnvelopeBtn.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
 
-  triggerHeartFirework(centerX, centerY);
-  setTimeout(() => triggerHeartFirework(centerX - 110, centerY - 50), 260);
-  setTimeout(() => triggerHeartFirework(centerX + 110, centerY - 50), 420);
+    triggerHeartFirework(centerX, centerY);
+    setTimeout(() => triggerHeartFirework(centerX - 110, centerY - 50), 260);
+    setTimeout(() => triggerHeartFirework(centerX + 110, centerY - 50), 420);
 
-  setTimeout(() => {
-    envelopeScreen.classList.add("fade-out");
     setTimeout(() => {
-      envelopeScreen.classList.add("hidden");
-      cardScreen.classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 520);
-  }, 750);
-});
+      if (envelopeScreen) envelopeScreen.classList.add("fade-out");
+      setTimeout(() => {
+        if (envelopeScreen) envelopeScreen.classList.add("hidden");
+        if (cardScreen) cardScreen.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 520);
+    }, 750);
+  });
+}
+
+if (replayFireworksBtn) {
+  replayFireworksBtn.addEventListener("click", () => {
+    const w = canvas ? canvas.width : window.innerWidth;
+    const h = canvas ? canvas.height : window.innerHeight;
+    triggerHeartFirework(w * 0.35, h * 0.38);
+    setTimeout(() => triggerHeartFirework(w * 0.65, h * 0.35), 220);
+    setTimeout(() => triggerHeartFirework(w * 0.5, h * 0.28), 440);
+  });
+}
 
 /* ---------------- ГАЛЕРЕЯ 23 ФОТО ---------------- */
 function renderGallery() {
+  if (!photoGrid) return;
   photoGrid.innerHTML = "";
   for (let i = 1; i <= TOTAL_PHOTOS; i++) {
     const idx = i - 1;
@@ -214,7 +238,10 @@ function renderGallery() {
 }
 
 function updatePhotoCounter() {
-  photoCounter.textContent = `Фото ${currentPhotoIndex + 1} з ${TOTAL_PHOTOS}`;
+  if (photoCounter) {
+    photoCounter.textContent = `Фото ${currentPhotoIndex + 1} з ${TOTAL_PHOTOS}`;
+  }
+  if (!photoGrid) return;
   const tiles = photoGrid.querySelectorAll(".photo-tile");
   tiles.forEach((t, idx) => {
     t.classList.toggle("is-active", idx === currentPhotoIndex);
@@ -224,16 +251,17 @@ function updatePhotoCounter() {
 function stepPhoto(delta) {
   currentPhotoIndex = (currentPhotoIndex + delta + TOTAL_PHOTOS) % TOTAL_PHOTOS;
   updatePhotoCounter();
-  if (!lightbox.classList.contains("hidden")) {
+  if (lightbox && !lightbox.classList.contains("hidden")) {
     showLightboxPhoto(currentPhotoIndex);
   }
 }
 
-prevPhotoBtn.addEventListener("click", () => stepPhoto(-1));
-nextPhotoBtn.addEventListener("click", () => stepPhoto(1));
+if (prevPhotoBtn) prevPhotoBtn.addEventListener("click", () => stepPhoto(-1));
+if (nextPhotoBtn) nextPhotoBtn.addEventListener("click", () => stepPhoto(1));
 
 /* ---------------- ЛАЙТБОКС ---------------- */
 function showLightboxPhoto(index) {
+  if (!lightboxImg) return;
   const num = index + 1;
   lightboxImg.src = `${PHOTO_FOLDER}/${num}.${PHOTO_EXT}`;
   lightboxImg.alt = "";
@@ -243,23 +271,25 @@ function openLightbox(index) {
   currentPhotoIndex = index;
   updatePhotoCounter();
   showLightboxPhoto(index);
-  lightbox.classList.remove("hidden");
+  if (lightbox) lightbox.classList.remove("hidden");
 }
 
 function closeLightbox() {
-  lightbox.classList.add("hidden");
+  if (lightbox) lightbox.classList.add("hidden");
 }
 
-closeLightboxBtn.addEventListener("click", closeLightbox);
-lightboxPrevBtn.addEventListener("click", () => stepPhoto(-1));
-lightboxNextBtn.addEventListener("click", () => stepPhoto(1));
+if (closeLightboxBtn) closeLightboxBtn.addEventListener("click", closeLightbox);
+if (lightboxPrevBtn) lightboxPrevBtn.addEventListener("click", () => stepPhoto(-1));
+if (lightboxNextBtn) lightboxNextBtn.addEventListener("click", () => stepPhoto(1));
 
-lightbox.addEventListener("click", (e) => {
-  if (e.target === lightbox) closeLightbox();
-});
+if (lightbox) {
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+}
 
 document.addEventListener("keydown", (e) => {
-  if (lightbox.classList.contains("hidden")) return;
+  if (!lightbox || lightbox.classList.contains("hidden")) return;
   if (e.key === "Escape") closeLightbox();
   if (e.key === "ArrowLeft") stepPhoto(-1);
   if (e.key === "ArrowRight") stepPhoto(1);
