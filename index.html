@@ -14,6 +14,14 @@
 </head>
 <body>
   <canvas id="hearts-canvas" aria-hidden="true"></canvas>
+  
+  <!-- Фонова музика та кнопка керування -->
+<audio id="bg-music" loop preload="auto">
+  <source src="music.mp3" type="audio/mpeg" />
+</audio>
+<button id="music-toggle-btn" class="music-btn hidden" type="button" aria-label="Увімкнути або вимкнути музику">
+  ♪ Музика: грає
+</button>
 
   <!-- Екран 1: Інтерактивний конверт -->
   <section id="envelope-screen" class="envelope-screen" aria-label="Святковий конверт">
